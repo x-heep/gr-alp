@@ -8,7 +8,7 @@
 
   upstream: {
     url: "https://github.com/x-heep/x-alp.git"
-    rev: "c8013eeec3aa274cb91170537cf67971ad67dc3a"
+    rev: "main"
   }
 
   exclude_from_upstream: [
