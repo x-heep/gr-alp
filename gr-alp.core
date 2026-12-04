@@ -51,6 +51,7 @@ filesets:
     files:
     - hw/fpga_ext/xilinx_gr_alp_wrapper.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/prim_xilinx_clk.sv
+    - hw/vendor/x-alp/hw/target/fpga/pm_cells_xilinx.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/pad_cell_input_xilinx.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/pad_cell_output_xilinx.sv
     - hw/vendor/x-alp/hw/target/fpga/xheep_fpga_support/rtl/pad_cell_inout_xilinx.sv
