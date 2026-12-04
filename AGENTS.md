@@ -55,7 +55,7 @@ Gate order (via job needs): `lint` + `check-vendor` + `black-formatter` → `sim
 - **lint**: `make mcu-gen`, then git-diff — fails if generation or verible formatting changes any tracked file.
 - **check-vendor**: re-runs `util/vendor.py` on every `hw/vendor/*.vendor.hjson` and fails on diffs.
 - **black-formatter**: `black --check` on `config`, `test` and `util/rename.py`, pinned `~= 24.8.0`.
-- **simulate-apps**: `make mcu-gen && python3 test/gr_alp_test_apps.py`.
+- **simulate-apps**: `export ARCH=rv64gc_zifencei && make mcu-gen && python3 test/gr_alp_test_apps.py`. The toolchain container's `env.sh` exports `ARCH=rv32imc_zicsr` (for X-HEEP), which would override X-ALP's RV64 default: set `ARCH` the same way when running `make test` in that container.
 
 ## Vendored X-ALP
 

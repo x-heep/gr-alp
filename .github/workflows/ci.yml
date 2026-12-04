@@ -71,7 +71,9 @@ jobs:
           git config --global --add safe.directory $GITHUB_WORKSPACE
       - name: Compile and simulate all apps
         shell: bash -l {0}
+        # The container's env.sh exports ARCH=rv32imc_zicsr (X-HEEP), which overrides X-ALP's RV64 default
         run: |
+          export ARCH=rv64gc_zifencei && \
           make mcu-gen && \
           python3 test/gr_alp_test_apps.py
 
