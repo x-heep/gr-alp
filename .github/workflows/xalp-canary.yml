@@ -1,4 +1,5 @@
-# Re-vendors X-ALP main every night and runs the CI on it. When the CI passes, the update is pushed to main;
+# Re-vendors X-ALP main every night and runs the CI on it. When the CI passes, the update is merged into main
+# through a pull request;
 # when it fails, main stays on the last working X-ALP and an issue is opened (GitHub notifies the assignee).
 # The attempted update stays on the xalp-canary branch until the next run.
 name: X-ALP canary
@@ -13,6 +14,7 @@ concurrency: xalp-canary
 permissions:
   contents: write # push the xalp-canary branch and main
   issues: write # report breakages
+  pull-requests: write # merge the update into main
   packages: read # pull the toolchain image in the CI
 
 env:
@@ -89,23 +91,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
       SHA: ${{ needs.check.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.BRANCH }}
-          fetch-depth: 0
+      # The main ruleset only accepts changes through a pull request, so open one and squash-merge it.
       - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git pull --rebase origin main
-          git push origin HEAD:main ":$BRANCH"
+          title="Update X-ALP to x-heep/x-alp@${SHA:0:7}"
+          # `|| true`: a PR left open by an earlier failed merge already tracks the branch; merge that one.
+          gh pr create --base main --head "$BRANCH" --title "$title" \
+            --body "Opened by the X-ALP canary after the CI passed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" || true
+          gh pr merge "$BRANCH" --squash --subject "$title"
           for n in $(gh issue list --label xalp-canary --state open --json number --jq '.[].number'); do
             gh issue close "$n" --comment "Works again with x-heep/x-alp@$SHA, now vendored on main."
           done
 
   report:
-    needs: [check, update, ci]
+    needs: [check, update, ci, pin]
     if: failure()
     runs-on: ubuntu-latest
     env:
@@ -117,6 +118,6 @@ jobs:
           gh label create xalp-canary --color B60205 --description 'GR-ALP broken by a new X-ALP commit' --force
           gh issue create --label xalp-canary --assignee "$ASSIGNEE" \
             --title "GR-ALP broken by X-ALP ${SHA:0:7}" \
-            --body "Re-vendoring or the CI fails with x-heep/x-alp@$SHA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+            --body "Re-vendoring, the CI or the merge to main fails with x-heep/x-alp@$SHA: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
           The attempted update is on the \`$BRANCH\` branch (if re-vendoring succeeded). main stays on X-ALP \`$(sed -n 's/.*rev: *//p' hw/vendor/x-alp.lock.hjson)\`."
