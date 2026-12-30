@@ -9,6 +9,6 @@
   upstream:
   {
     url: https://github.com/x-heep/x-alp.git
-    rev: 3a70155758ba6d867ae6cc7acde8d48eb22df056
+    rev: eee5d2a7e669f7a0e4e67e3c6a83641394ceab48
   }
 }
